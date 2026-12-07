@@ -20,6 +20,6 @@ thinking = false
 dpi = 200
 temperature = 0.0
 api_key = ""
-endpoint = "http://localhost:9514/v1/"
+endpoint = "http://localhost:9513/v1/"
 
 

@@ -15,7 +15,7 @@ from pydantic_ai.providers.openai import OpenAIProvider
 
 from bibra.backend.base import BaseBackend
 from bibra.backend.config import GlobalLLMConfig, parse_bool_or_str, parse_int_or_str
-from bibra.types import PublicationMetadata, NUEXTRACT_TEMPLATE
+from bibra.types import NUEXTRACT_TEMPLATE, PublicationMetadata
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,12 @@ class NuExtractConfig(BaseModel):
     thinking: BoolStr = Field(default=False, description="Enable thinking mode")
     instructions: str = Field(default="", description="Custom instructions")
     dpi: IntStr = Field(default=170, ge=1, description="DPI for PDF rendering")
-    temperature: float = Field(default=0.0, ge=0.0, le=2.0, description="Sampling temperature for metadata extraction")
+    temperature: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=2.0,
+        description="Sampling temperature for metadata extraction",
+    )
 
 
 COAR_TYPES = [
@@ -101,6 +106,7 @@ def _pdf_pages_to_binary_content(pdf_path: str, dpi: int = 170) -> list[BinaryCo
 
     return contents
 
+
 def _build_field_instructions() -> str:
     """Build extraction instructions from PublicationMetadata descriptions."""
     header = "Use the following field definitions and extraction rules:"
@@ -113,17 +119,18 @@ def _build_field_instructions() -> str:
 
     if not lines:
         return ""
-    
+
     return "\n".join([header, *lines])
+
 
 def _build_instructions(general_instructions: str, field_instructions: str) -> str:
     """Merge general instructions with field instructions for metadata extraction."""
     instructions = "\n\n".join(
-        part 
-        for part in (general_instructions.strip(), field_instructions.strip()) 
+        part
+        for part in (general_instructions.strip(), field_instructions.strip())
         if part
     )
-    
+
     return instructions
 
 
@@ -232,7 +239,7 @@ class NuExtractBackend(BaseBackend[NuExtractConfig]):
                 "temperature": self.cfg.temperature,
                 "extra_body": {
                     "chat_template_kwargs": chat_template_kwargs,
-                }
+                },
             },
         )
         return result.output

@@ -580,8 +580,9 @@ class TestNuExtractBackendExtraHeaders:
 from bibra.backend.nuextract import _build_field_instructions, _build_instructions
 
 
-class TestBuildFieldInstructions:  
+class TestBuildFieldInstructions:
     """Tests for the _build_field_instructions function."""
+
     def test_includes_header(self):
         """Test that _build_field_instructions includes the expected header."""
         result = _build_field_instructions()
@@ -589,7 +590,6 @@ class TestBuildFieldInstructions:
         assert result.startswith(
             "Use the following field definitions and extraction rules:"
         )
-
 
     def test_correct_output(self, monkeypatch):
         """Test _build_field_instructions function for correct output."""
@@ -620,7 +620,7 @@ class TestBuildFieldInstructions:
             "- title: The title of the publication.\n"
             "- creator: The creator of the publication.\n"
             "- additional_creators: Additional creators of the publication."
-        )  
+        )
 
         output = _build_field_instructions()
         assert output == expected_output
@@ -632,16 +632,24 @@ class TestBuildFieldInstructions:
             "model_fields",
             {
                 "title": type(
-                    "MockField", (), {"description": "The main title"},
+                    "MockField",
+                    (),
+                    {"description": "The main title"},
                 )(),
                 "unknown_field": type(
-                    "MockField", (), {"description": None},
+                    "MockField",
+                    (),
+                    {"description": None},
                 )(),
                 "empty_field": type(
-                    "MockField", (), {"description": ""},
+                    "MockField",
+                    (),
+                    {"description": ""},
                 )(),
                 "only_whitespaces_field": type(
-                    "MockField", (), {"description": "     "},
+                    "MockField",
+                    (),
+                    {"description": "     "},
                 )(),
             },
         )
@@ -660,10 +668,14 @@ class TestBuildFieldInstructions:
             "model_fields",
             {
                 "title": type(
-                    "MockField", (), {"description": ""},
+                    "MockField",
+                    (),
+                    {"description": ""},
                 )(),
                 "unknown_field": type(
-                    "MockField", (), {"description": None},
+                    "MockField",
+                    (),
+                    {"description": None},
                 )(),
             },
         )
@@ -671,7 +683,7 @@ class TestBuildFieldInstructions:
         result = _build_field_instructions()
 
         assert result == ""
-        
+
 
 class TestBuildInstructions:
     """Tests for the _build_instructions function."""
@@ -684,8 +696,7 @@ class TestBuildInstructions:
         )
 
         assert result == (
-            "Extract only explicitly stated metadata.\n\n"
-            "title: The main title."
+            "Extract only explicitly stated metadata.\n\ntitle: The main title."
         )
 
     def test_empty_general_instructions(self):
@@ -718,8 +729,7 @@ class TestBuildInstructions:
     def test_preserves_field_instructions(self):
         """Test that _build_instructions preserves field instructions."""
         field_instructions = (
-            "Use ISO 639-2 language codes.\n"
-            "- title: Preserve the original language."
+            "Use ISO 639-2 language codes.\n- title: Preserve the original language."
         )
 
         result = _build_instructions("", field_instructions)
@@ -745,17 +755,15 @@ class TestBuildInstructions:
         assert result == "Field definitions"
 
     @pytest.mark.parametrize(
-    ("general", "fields"),
-    [
-        ("", ""),
-        ("   ", ""),
-        ("", "   "),
-        ("  ", "  "),
-    ],
+        ("general", "fields"),
+        [
+            ("", ""),
+            ("   ", ""),
+            ("", "   "),
+            ("  ", "  "),
+        ],
     )
     def test_both_empty_or_whitespace(self, general, fields):
         result = _build_instructions(general, fields)
 
         assert result == ""
-
-    
